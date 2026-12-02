@@ -264,6 +264,16 @@
 		box-sizing: border-box;
 		padding: 0 6px;
 	}
+	.minimal-top-menu > li.dropdown > a
+	{
+		padding-inline-end: 0;
+	}
+	.minimal-top-menu > li > .dropdown-toggle:not(.dropdown-label)
+	{
+		min-width: 0;
+		min-height: 0;
+		padding: 0;
+	}
 	.minimal-top-menu > li.dropdown > ul.dropdown-menu
 	{
 		position: absolute;

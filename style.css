@@ -5,7 +5,7 @@ Author: Jaimelias.com
 Author URI: http://jaimelias.com/
 GitHub Theme URI: jaimelias/minimalizr
 Description: Description
-Version: 1.5.40
+Version: 1.5.41
 License: GNU General Public License v2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 Text Domain: minimalizr
@@ -622,6 +622,12 @@ object {
 .dropdown-toggle > .caret
 {
 	padding: 0 2px;
+}
+.minimal-top-menu > li > .dropdown-toggle > .caret
+{
+	font-size: 85%;
+	line-height: inherit;
+	flex-shrink: 0;
 }
 .minimal-menu-bar {
   width: 44px;
