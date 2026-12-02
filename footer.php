@@ -36,11 +36,12 @@ if ( ! defined( 'WPINC' ) ) exit;
 
 
 					$min_sm_btn .= sprintf(
-						'<a id="mn%s" target="_blank" class="smbutton" href="%s"><span class="%s-%s"></span></a>',
+						'<a id="mn%1$s" target="_blank" class="smbutton" href="%2$s" aria-label="%5$s"><span class="%3$s-%4$s" aria-hidden="true"></span></a>',
 						esc_attr($key),
 						esc_url($mod),
 						esc_attr($icon_type),
-						esc_attr($key)
+						esc_attr($key),
+						esc_attr(ucfirst($key))
 					);
 				}
 		

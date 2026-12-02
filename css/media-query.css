@@ -113,6 +113,9 @@
 		overflow-y: auto;
 		overflow-x: hidden;
 	}
+	body:not(.toggled) .minimal-navigator {
+		visibility: hidden;
+	}
 	.minimal-top-menu {
 		width: 290px;
 		margin: 0;

@@ -20,58 +20,98 @@ const handleScrollPaddingTop = () => {
 };
 
 const toggleMinimalModal = () => {
+	const navigation = document.getElementById('minimal-navigation');
+	const trigger = document.querySelector('[data-toggle="offcanvas"]');
+	if (!navigation || !trigger) return;
 
-	jQuery('[data-toggle="offcanvas"], .menu-overlay').click(() => {
+	const desktop = window.matchMedia('(min-width: 1025px)');
+	const setOpen = (open, returnFocus = false) => {
+		open = open && !desktop.matches;
+		if (!open && (returnFocus || navigation.contains(document.activeElement)) && !desktop.matches) {
+			trigger.focus();
+		}
+		jQuery('body').toggleClass('toggled', open);
+		trigger.setAttribute('aria-expanded', String(open));
+		navigation.inert = !desktop.matches && !open;
+		jQuery(trigger).find('.dashicons')
+			.toggleClass('dashicons-menu', !open)
+			.toggleClass('dashicons-no', open);
+		jQuery(navigation).find('.dropdown-menu').addClass('hidden');
+		jQuery(navigation).find('[data-toggle="dropdown"]').attr('aria-expanded', 'false');
+		if (open) navigation.querySelector('a[href]')?.focus();
+	};
 
-		jQuery('body').toggleClass('toggled');
-		jQuery('.minimal-menu-bar > .dashicons').toggleClass('dashicons-menu dashicons-no')
-
-		//closes dropdown menu
-		jQuery('.minimal-top-menu > li.dropdown').find('.dropdown-menu').addClass('hidden')
-
+	trigger.addEventListener('click', () => {
+		setOpen(trigger.getAttribute('aria-expanded') !== 'true');
 	});
+	jQuery('.menu-overlay').on('click', () => setOpen(false, true));
+	document.addEventListener('keydown', event => {
+		if (event.key === 'Escape' && trigger.getAttribute('aria-expanded') === 'true'
+			&& !document.querySelector('dialog:modal')) {
+			event.preventDefault();
+			setOpen(false, true);
+		}
+	});
+	navigation.addEventListener('focusout', event => {
+		if (event.relatedTarget && !navigation.contains(event.relatedTarget) && event.relatedTarget !== trigger) {
+			setOpen(false);
+		}
+	});
+	desktop.addEventListener('change', () => setOpen(false));
+	setOpen(false);
 };
 
 const toggleDropdownMenu = () => {
+	const dropdowns = jQuery('.minimal-top-menu > li.dropdown');
+	const desktop = window.matchMedia('(min-width: 1025px)');
+	const setExpanded = (item, expanded) => {
+		const dropdown = jQuery(item);
+		dropdown.find('.dropdown-menu').toggleClass('hidden', !expanded);
+		dropdown.children('[data-toggle="dropdown"]').attr('aria-expanded', String(expanded));
+	};
 
-	const dropdown = jQuery('.minimal-top-menu > li.dropdown');
+	dropdowns.each((index, item) => {
+		const trigger = item.querySelector('[data-toggle="dropdown"]');
+		const menu = item.querySelector('.dropdown-menu');
+		if (!trigger || !menu) return;
+		menu.id ||= `minimal-submenu-${index}`;
+		trigger.setAttribute('aria-controls', menu.id);
 
-	jQuery(dropdown).find('a[data-toggle="dropdown"]').click(e =>{
-		e.preventDefault();
+		const open = () => {
+			dropdowns.not(item).each((_, other) => setExpanded(other, false));
+			setExpanded(item, true);
+		};
+		trigger.addEventListener('click', event => {
+			event.preventDefault();
+			if (trigger.getAttribute('aria-expanded') === 'true') setExpanded(item, false);
+			else open();
+		});
+		trigger.addEventListener('keydown', event => {
+			if (event.key !== ' ' && event.key !== 'ArrowDown') return;
+			event.preventDefault();
+			open();
+			if (event.key === 'ArrowDown') menu.querySelector('a[href]')?.focus();
+		});
+		item.addEventListener('keydown', event => {
+			if (event.key !== 'Escape' || trigger.getAttribute('aria-expanded') !== 'true') return;
+			event.preventDefault();
+			event.stopPropagation();
+			setExpanded(item, false);
+			trigger.focus();
+		});
+		item.addEventListener('focusout', event => {
+			if (!item.contains(event.relatedTarget)) setExpanded(item, false);
+		});
+		item.addEventListener('mouseenter', () => {
+			if (desktop.matches) open();
+		});
+		item.addEventListener('mouseleave', () => {
+			if (desktop.matches && !item.contains(document.activeElement)) setExpanded(item, false);
+		});
 	});
-
-	jQuery(dropdown).on('click mouseover mouseleave', function(e) {
-		const {type} = e;
-
-		const thisDropdownMenu = jQuery(this).find('.dropdown-menu');
-		let hideOther = false;
-
-		if(type === 'click')
-		{
-			hideOther = true;
-			jQuery(thisDropdownMenu).toggleClass('hidden');
-		}
-		if(jQuery(window).width() >= 1024)
-		{
-			hideOther = true;
-			
-			if(type === 'mouseover')
-			{
-				jQuery(thisDropdownMenu).removeClass('hidden');
-			}
-			else if(type === 'mouseleave')
-			{
-				jQuery(thisDropdownMenu).addClass('hidden');
-			}
-		}
-
-		if(hideOther)
-		{
-			jQuery(dropdown).not(this).find('.dropdown-menu').addClass('hidden');
-		}
-	});
-
 };
+
+let dyAlertSequence = 0;
 
 /**
  * Displays a modal alert and resolves when the alert is closed.
@@ -83,82 +123,66 @@ const toggleDropdownMenu = () => {
  */
 const dyAlert = (message = 'ERROR', button = 'OK', btnCallback = null) => {
 	return new Promise((resolve) => {
-		const $overlay = jQuery('.alert-overlay');
-		const $previousFocus = jQuery(document.activeElement);
-
 		const $modal = jQuery(`
-			<div
-				class="dy-alert"
-				role="alertdialog"
-				aria-modal="true"
-				aria-label="Alert"
-				tabindex="-1"
-			>
+			<dialog class="dy-alert" aria-label="Alert" closedby="any">
 				<p class="dy-alert__message"></p>
-			</div>
+			</dialog>
 		`);
-
-		$modal.find('.dy-alert__message').text(message);
+		const modal = $modal[0];
+		const messageId = `dy-alert-message-${++dyAlertSequence}`;
+		$modal.attr('aria-describedby', messageId);
+		$modal.find('.dy-alert__message').attr('id', messageId).text(message);
 
 		if (button && typeof button === 'string') {
 			const $button = jQuery('<button>', {
 				type: 'button',
 				class: 'pure-button rounded',
+				autofocus: true,
 			});
-
 			$button
-				.append(
-					jQuery('<span>', {
-						class: 'dashicons dashicons-yes-alt',
-					})
-				)
+				.append(jQuery('<span>', {
+					class: 'dashicons dashicons-yes-alt',
+					'aria-hidden': 'true',
+				}))
 				.append(document.createTextNode(` ${button}`));
-
 			$modal.append($button);
 		}
 
 		let closed = false;
-
-		const close = () => {
-			if (closed) {
-				return;
-			}
-
+		const finish = () => {
+			if (closed) return;
 			closed = true;
-
-			$overlay.off('click', close);
-
 			$modal.removeClass('dy-alert--visible');
-			$overlay.removeClass('alert-overlay--visible');
-
 			setTimeout(() => $modal.remove(), 150);
-
-			$previousFocus.trigger('focus');
-
 			resolve();
 		};
-
-		const buttonClose = () => {
-			close();
-
-			if (typeof btnCallback === 'function') {
-				btnCallback();
-			}
+		const close = () => {
+			if (closed) return;
+			modal.close();
+			finish();
 		};
-
-		$modal.find('.pure-button').one('click', buttonClose);
-		$overlay.one('click', close);
-
-		jQuery('body').append($modal);
-
-		$overlay.addClass('alert-overlay--visible');
-
-		requestAnimationFrame(() => {
-			$modal.addClass('dy-alert--visible');
+		$modal.find('.pure-button').one('click', () => {
+			close();
+			if (typeof btnCallback === 'function') btnCallback();
 		});
-
-		const $button = $modal.find('.pure-button');
-
-		($button.length ? $button : $modal).trigger('focus');
+		modal.addEventListener('close', finish, {once: true});
+		// Preserve backdrop dismissal where closedby is not supported.
+		if (!('closedBy' in HTMLDialogElement.prototype)) {
+			let pressedOutside = false;
+			const isOutside = event => {
+				const rect = modal.getBoundingClientRect();
+				return event.clientX < rect.left || event.clientX > rect.right
+					|| event.clientY < rect.top || event.clientY > rect.bottom;
+			};
+			modal.addEventListener('pointerdown', event => { pressedOutside = isOutside(event); });
+			modal.addEventListener('pointerup', event => {
+				if (pressedOutside && isOutside(event)) close();
+			});
+		}
+		jQuery('body').append($modal);
+		modal.showModal();
+		requestAnimationFrame(() => {
+			if (!closed) $modal.addClass('dy-alert--visible');
+		});
 	});
 };

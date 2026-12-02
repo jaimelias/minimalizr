@@ -625,6 +625,9 @@ a.dropdown-toggle > .caret
 .minimal-menu-bar {
   width: 30px;
   border: none;
+  background: transparent;
+  color: inherit;
+  padding: 0;
   position: relative;
   line-height: 1;
   align-items: center;
@@ -694,6 +697,10 @@ body.toggled .menu-overlay,
     z-index: 2;
     width: 90%;
     max-width: 360px;
+    max-height: calc(100dvh - 40px);
+    box-sizing: border-box;
+    margin: 0;
+    border: 0;
     background: #fff;
     border-radius: 10px;
     box-shadow: 0 12px 32px rgba(0,0,0,0.18);
@@ -702,6 +709,15 @@ body.toggled .menu-overlay,
     opacity: 0;
     pointer-events: none;
     transition: opacity 0.15s ease, transform 0.15s ease;
+  }
+
+  dialog.dy-alert:modal {
+    overscroll-behavior: contain;
+  }
+  dialog.dy-alert::backdrop {
+    background-color: rgba(0, 0, 0, 0.6);
+    overflow: hidden;
+    overscroll-behavior: contain;
   }
 
   .dy-alert.dy-alert--visible {
@@ -1037,4 +1053,36 @@ img.attachment-thumbnail, img[class^="wp-image"], .wp-block-image > img
     vertical-align: top;
     text-align: center;
     transition: color .1s ease-in
+}
+
+/* Keyboard navigation remains visible across native and themed controls. */
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+.pure-button:focus-visible,
+.minimal-menu-bar:focus-visible {
+  outline: 3px solid currentColor;
+  outline-offset: 3px;
+}
+.minimal-skip-link {
+  position: fixed;
+  top: 10px;
+  left: 10px;
+  z-index: 100000;
+  padding: 12px 16px;
+  background: #fff;
+  color: #000;
+  transform: translateY(-200%);
+}
+.minimal-skip-link:focus {
+  transform: translateY(0);
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .dy-alert { transition: none; }
+  .dy-alert:not(.dy-alert--visible) { transform: translate(-50%, -50%); }
+  .animate-spin, .animate-fade { animation: none; }
+  body #minimal-wrapper, body #minimal-header, .minimal-navigator { transition: none; }
 }

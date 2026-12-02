@@ -16,7 +16,7 @@ class wp_bootstrap_navwalker extends Walker_Nav_Menu {
 
     public function start_lvl(&$output, $depth = 0, $args = []) {
         $indent = str_repeat("\t", $depth);
-        $output .= "\n$indent<ul role=\"menu\" class=\" dropdown-menu hidden\">\n";
+        $output .= "\n$indent<ul class=\" dropdown-menu hidden\">\n";
     }
 
     public function start_el(&$output, $item, $depth = 0, $args = [], $id = 0) {
@@ -61,7 +61,7 @@ class wp_bootstrap_navwalker extends Walker_Nav_Menu {
         if ($depth === 0 && !empty($args->has_children)) {
             $atts['data-toggle'] = 'dropdown';
             $atts['class'] = 'dropdown-toggle';
-            $atts['aria-haspopup'] = 'true';
+            $atts['aria-expanded'] = 'false';
         }
 
         $atts = apply_filters('nav_menu_link_attributes', $atts, $item, $args);

@@ -181,7 +181,7 @@ class Minimal_Classes
 	
 	public function minimal()
 	{
-		return '<div class="minimal-menu-bar pull-right is-closed pointer text-center" data-toggle="offcanvas" tabindex="0" role="button"><span class="dashicons dashicons-menu"></span></div>';
+		return '<button type="button" class="minimal-menu-bar pull-right is-closed pointer text-center" data-toggle="offcanvas" aria-controls="minimal-navigation" aria-expanded="false" aria-label="' . esc_attr__('Menu', 'minimalizr') . '"><span class="dashicons dashicons-menu" aria-hidden="true"></span></button>';
 	}
 
 	public  function responsive()
@@ -191,7 +191,7 @@ class Minimal_Classes
 			'depth' => 2,
 			'menu_class' => 'minimal-top-menu',
 			'container' => false,
-			'items_wrap' => '<nav class="minimal-navigator"><ul class="minimal-top-menu"><li class="minimal-side-brand"><a href="' . esc_url( home_url( '/' ) ) . '"><span class="dashicons dashicons-admin-home"></span></a></li>%3$s</ul></nav>',
+			'items_wrap' => '<nav id="minimal-navigation" class="minimal-navigator" aria-label="' . esc_attr__('Primary', 'minimalizr') . '"><ul class="minimal-top-menu"><li class="minimal-side-brand"><a href="' . esc_url( home_url( '/' ) ) . '" aria-label="' . esc_attr__('Home', 'minimalizr') . '"><span class="dashicons dashicons-admin-home" aria-hidden="true"></span></a></li>%3$s</ul></nav>',
 			'fallback_cb' => 'wp_bootstrap_navwalker::fallback',
 			'walker' => new wp_bootstrap_navwalker())
 		);

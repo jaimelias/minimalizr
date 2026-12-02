@@ -15,6 +15,8 @@
 
 <?php wp_body_open(); ?>
 
+<a class="minimal-skip-link" href="#content"><?php echo esc_html__('Skip to content', 'minimalizr'); ?></a>
+
 <?php do_action('minimal_pre_body'); ?>
 
 <div id="minimal-wrapper" class="clearfix">	
@@ -65,4 +67,4 @@
 
 ?>
 
-<div id="content" class="site-content clearfix <?php echo esc_attr( $layoutwidth ); ?>" >
+<div id="content" tabindex="-1" class="site-content clearfix <?php echo esc_attr( $layoutwidth ); ?>" >
