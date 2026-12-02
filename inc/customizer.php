@@ -93,13 +93,13 @@ class MyTheme_Customize {
 			'@media (min-width: 1px) and (max-width: 1024px)',
 			[
 				[ '.minimal-navigator', 'background-color', 'sidebarBg' ],
-				[ '.minimal-top-menu > li > a', 'color', 'sidebarFont' ],
+				[ '.minimal-top-menu > li > a, .minimal-top-menu > li > .dropdown-toggle', 'color', 'sidebarFont' ],
 			]
 		);
 		$css[] = self::compile_media_query(
 			'@media (min-width: 1025px)',
 			[
-				[ '.minimal-top-menu > li > a', 'color', 'topFont' ],
+				[ '.minimal-top-menu > li > a, .minimal-top-menu > li > .dropdown-toggle', 'color', 'topFont' ],
 			]
 		);
 

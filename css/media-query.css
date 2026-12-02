@@ -40,7 +40,8 @@
 		display: block;
 		padding: 15px 30px 15px 30px;
 	}
-	.minimal-top-menu > li > a
+	.minimal-top-menu > li > a,
+	.minimal-top-menu > li > .dropdown-toggle
 	{
 		color: #444;
 	}
@@ -128,8 +129,33 @@
 		border-top: 1px solid rgba(125,125,125,0.1);
 	}
 	
-	.minimal-top-menu > li > a {
+	.minimal-top-menu > li > a,
+	.minimal-top-menu > li > .dropdown-toggle {
 		color: #fff;
+	}
+	.minimal-top-menu > li.dropdown {
+		position: relative;
+	}
+	.minimal-top-menu > li.dropdown > a {
+		padding-right: 64px;
+	}
+	.minimal-top-menu > li > .dropdown-toggle {
+		padding: 15px 10px;
+		position: absolute;
+		top: 0;
+		right: 0;
+	}
+	.minimal-top-menu > li > .dropdown-label {
+		position: static;
+		display: flex;
+		align-items: center;
+		justify-content: flex-start;
+		width: 100%;
+		padding: 15px 30px;
+		text-align: left;
+	}
+	.minimal-top-menu > li > .dropdown-label > .caret {
+		margin-inline-start: auto;
 	}
 	.minimal-top-menu .dropdown-menu > li > a::before{
 		content: "\00a0\00a0\00BB\00a0";
@@ -139,19 +165,19 @@
 
 	#minimal-wrapper {
 		padding-right: 0;
-		-webkit-transition: all 0.5s ease;
-		-moz-transition: all 0.5s ease;
-		-o-transition: all 0.5s ease;
-		transition: all 0.5s ease;
+		-webkit-transition: left 0.5s ease, right 0.5s ease;
+		-moz-transition: left 0.5s ease, right 0.5s ease;
+		-o-transition: left 0.5s ease, right 0.5s ease;
+		transition: left 0.5s ease, right 0.5s ease;
 		position: relative;
 		left: 0;
 		right: 0;
 	}
 	#minimal-header {
-		-webkit-transition: all 0.5s ease;
-		-moz-transition: all 0.5s ease;
-		-o-transition: all 0.5s ease;
-		transition: all 0.5s ease;
+		-webkit-transition: left 0.5s ease, right 0.5s ease;
+		-moz-transition: left 0.5s ease, right 0.5s ease;
+		-o-transition: left 0.5s ease, right 0.5s ease;
+		transition: left 0.5s ease, right 0.5s ease;
 		left: 0;
 		right: 0;
 	}
@@ -201,15 +227,17 @@
 	{
 		padding: 0;
 		margin: 0;
-		height: 16px;
+		min-height: 44px;
 		line-height: 16px;
 		width: auto;
 	}
 	.minimal-top-menu > li 
 	{
-		display: inline-block;
+		display: inline-flex;
+		align-items: center;
+		vertical-align: top;
 		margin: 0;
-		height: 16px;
+		min-height: 44px;
 		line-height: 16px;
 		position: relative;
 	}
@@ -225,15 +253,21 @@
 	{
 		display: none;
 	}		
-	.minimal-top-menu > li > a, .minimal-top-menu >.minimal-side-brand a
+	.minimal-top-menu > li > a,
+	.minimal-top-menu > li > .dropdown-toggle
 	{
-		text-decoration: none;
-		padding: 0;
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		min-height: 44px;
+		min-width: 44px;
+		box-sizing: border-box;
+		padding: 0 6px;
 	}
 	.minimal-top-menu > li.dropdown > ul.dropdown-menu
 	{
 		position: absolute;
-		top: 16px;
+		top: 100%;
 		right: 0;
 		padding: 5px 0 0 0;
 		min-width: 210px;

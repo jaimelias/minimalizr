@@ -6,17 +6,21 @@ jQuery(() => {
 });
 
 const handleScrollPaddingTop = () => {
+	const header = document.getElementById('minimal-header');
+	const adminBar = document.getElementById('wpadminbar');
+	const update = () => {
+		const padding = (header?.getBoundingClientRect().height || 0)
+			+ (adminBar?.getBoundingClientRect().height || 0);
+		document.documentElement.style.setProperty('--minimal-header-offset', `${padding}px`);
+	};
 
-	const headerHeight = (jQuery('#minimal-header').length > 0) 
-		? jQuery('#minimal-header').height() 
-		: 0;
-	const adminBarHeight = (jQuery('#wpadminbar').length > 0) 
-		? jQuery('#wpadminbar').height()
-		: 0;
-
-	const padding = headerHeight + adminBarHeight;
-
-	jQuery('html').css({'scroll-padding-top' : `${padding}px`});
+	update();
+	if ('ResizeObserver' in window) {
+		const observer = new ResizeObserver(update);
+		if (header) observer.observe(header);
+		if (adminBar) observer.observe(adminBar);
+	}
+	window.addEventListener('resize', update);
 };
 
 const toggleMinimalModal = () => {
@@ -64,11 +68,15 @@ const toggleMinimalModal = () => {
 const toggleDropdownMenu = () => {
 	const dropdowns = jQuery('.minimal-top-menu > li.dropdown');
 	const desktop = window.matchMedia('(min-width: 1025px)');
+	const hover = window.matchMedia('(hover: hover) and (pointer: fine)');
+	const pinned = new Set();
 	const setExpanded = (item, expanded) => {
 		const dropdown = jQuery(item);
 		dropdown.find('.dropdown-menu').toggleClass('hidden', !expanded);
 		dropdown.children('[data-toggle="dropdown"]').attr('aria-expanded', String(expanded));
+		if (!expanded) pinned.delete(item);
 	};
+	const closeAll = () => dropdowns.each((_, item) => setExpanded(item, false));
 
 	dropdowns.each((index, item) => {
 		const trigger = item.querySelector('[data-toggle="dropdown"]');
@@ -81,16 +89,20 @@ const toggleDropdownMenu = () => {
 			dropdowns.not(item).each((_, other) => setExpanded(other, false));
 			setExpanded(item, true);
 		};
-		trigger.addEventListener('click', event => {
-			event.preventDefault();
-			if (trigger.getAttribute('aria-expanded') === 'true') setExpanded(item, false);
-			else open();
+		trigger.addEventListener('click', () => {
+			if (trigger.getAttribute('aria-expanded') === 'true' && pinned.has(item)) {
+				setExpanded(item, false);
+			} else {
+				open();
+				pinned.add(item);
+			}
 		});
 		trigger.addEventListener('keydown', event => {
-			if (event.key !== ' ' && event.key !== 'ArrowDown') return;
+			if (event.key !== 'ArrowDown') return;
 			event.preventDefault();
 			open();
-			if (event.key === 'ArrowDown') menu.querySelector('a[href]')?.focus();
+			pinned.add(item);
+			menu.querySelector('a[href]')?.focus();
 		});
 		item.addEventListener('keydown', event => {
 			if (event.key !== 'Escape' || trigger.getAttribute('aria-expanded') !== 'true') return;
@@ -103,12 +115,22 @@ const toggleDropdownMenu = () => {
 			if (!item.contains(event.relatedTarget)) setExpanded(item, false);
 		});
 		item.addEventListener('mouseenter', () => {
-			if (desktop.matches) open();
+			if (desktop.matches && hover.matches) open();
 		});
 		item.addEventListener('mouseleave', () => {
-			if (desktop.matches && !item.contains(document.activeElement)) setExpanded(item, false);
+			if (desktop.matches && !pinned.has(item) && !item.contains(document.activeElement)) {
+				setExpanded(item, false);
+			}
 		});
 	});
+
+	document.addEventListener('click', event => {
+		dropdowns.each((_, item) => {
+			if (!item.contains(event.target)) setExpanded(item, false);
+		});
+	});
+	desktop.addEventListener('change', closeAll);
+	hover.addEventListener('change', closeAll);
 };
 
 let dyAlertSequence = 0;

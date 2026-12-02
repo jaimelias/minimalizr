@@ -66,8 +66,8 @@ class Minimal_Classes
 						}
 						.minimal-menu-bar
 						{
-							height: <?php echo $fontsize-10; ?>px;
-							margin: <?php echo (($sidebarheight-20)-($fontsize-10))/2; ?>px 0 <?php echo (($sidebarheight-20)-($fontsize-10))/2; ?>px 0;
+							height: 44px;
+							margin: <?php echo max(0, ($sidebarheight-64)/2); ?>px 0;
 						}
 						.minimal-top-menu >.minimal-side-brand a
 						{
@@ -100,8 +100,8 @@ class Minimal_Classes
 						}
 						.minimal-menu-bar
 						{
-							height: <?php echo $fontsize; ?>px;
-							margin: <?php echo (($logo_height+($padding*2))-30)/2; ?>px 0 <?php echo (($logo_height+($padding*2))-30)/2; ?>px 0;
+							height: 44px;
+							margin: <?php echo max(0, ($sidebarheight-44)/2); ?>px 0;
 						}			
 						.minimal-top-menu >.minimal-side-brand a
 						{
@@ -117,7 +117,7 @@ class Minimal_Classes
 					{
 						.minimal-navigator
 						{
-							padding: <?php echo (($sidebarheight-20)/2)+2; ?>px 0;				
+							padding: <?php echo max(0, ($sidebarheight-44)/2); ?>px 0;				
 						}			
 					}		
 				</style>					
@@ -130,7 +130,7 @@ class Minimal_Classes
 			ob_start();
 			?>
 				<style type="text/css">
-					@media screen and (min-width:1em){#minimal-header{height:50px}#minimal-header .site-title,.minimal-menu-bar{font-size:20px;height:20px;margin:15px 0}.minimal-top-menu>.minimal-side-brand a{padding:14px 15px 15px 15px}body.bodyfull #minimal-wrapper,body:not(.bodyfull) #minimal-wrapper{margin-top:50px}}@media screen and (min-width:783px){#minimal-header{height:70px}#minimal-header .site-title,.minimal-menu-bar{font-size:30px;height:30px;margin:20px 0}.minimal-top-menu>.minimal-side-brand a{padding:24px 25px 25px 25px}body.bodyfull #minimal-wrapper,body:not(.bodyfull) #minimal-wrapper{margin-top:70px}}@media screen and (min-width:1025px){.minimal-navigator{padding:27px 0}}
+					@media screen and (min-width:1em){#minimal-header{height:50px}#minimal-header .site-title{font-size:20px;height:20px;margin:15px 0}.minimal-menu-bar{font-size:20px;height:44px;margin:3px 0}.minimal-top-menu>.minimal-side-brand a{padding:14px 15px 15px 15px}body.bodyfull #minimal-wrapper,body:not(.bodyfull) #minimal-wrapper{margin-top:50px}}@media screen and (min-width:783px){#minimal-header{height:70px}#minimal-header .site-title{font-size:30px;height:30px;margin:20px 0}.minimal-menu-bar{font-size:30px;height:44px;margin:13px 0}.minimal-top-menu>.minimal-side-brand a{padding:24px 25px 25px 25px}body.bodyfull #minimal-wrapper,body:not(.bodyfull) #minimal-wrapper{margin-top:70px}}@media screen and (min-width:1025px){.minimal-navigator{padding:13px 0}}
 				</style>			
 			<?php
 			$output = ob_get_contents();

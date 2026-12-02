@@ -26,7 +26,7 @@ jQuery( () => {
 		}
 
 		$( '#minimal-header, #minimal-header .site-title > a' ).css( 'color', topFontValue );
-		$( '.minimal-top-menu > li > a' ).css( 'color', isDesktop() ? topFontValue : '' );
+		$( '.minimal-top-menu > li > a, .minimal-top-menu > li > .dropdown-toggle' ).css( 'color', isDesktop() ? topFontValue : '' );
 	};
 
 	const applySidebarFont = () => {
@@ -35,7 +35,7 @@ jQuery( () => {
 		}
 
 		if ( ! isDesktop() ) {
-			$( '.minimal-navigator a' ).css( 'color', sidebarFontValue );
+			$( '.minimal-navigator a, .minimal-navigator .dropdown-toggle' ).css( 'color', sidebarFontValue );
 		}
 		$( '.minimal-top-menu > li.dropdown > ul.dropdown-menu li > a' ).css( 'color', sidebarFontValue );
 	};

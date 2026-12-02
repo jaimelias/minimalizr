@@ -58,13 +58,21 @@ class wp_bootstrap_navwalker extends Walker_Nav_Menu {
             'class' => !empty($item->class) ? $item->class : ''
         );
 
-        if ($depth === 0 && !empty($args->has_children)) {
+        $atts['aria-current'] = !empty($item->current) || in_array('current-menu-item', $classes, true) ? 'page' : '';
+        $atts = apply_filters('nav_menu_link_attributes', $atts, $item, $args);
+
+        $has_submenu = $depth === 0 && !empty($args->has_children);
+        $disclosure_only = $has_submenu && (
+            in_array('pll-parent-menu-item', $classes, true)
+            || empty($atts['href']) || $atts['href'] === '#'
+        );
+        if ($disclosure_only) {
+            unset($atts['href'], $atts['target'], $atts['rel'], $atts['aria-current']);
+            $atts['type'] = 'button';
+            $atts['class'] = trim(($atts['class'] ?? '') . ' dropdown-toggle dropdown-label');
             $atts['data-toggle'] = 'dropdown';
-            $atts['class'] = 'dropdown-toggle';
             $atts['aria-expanded'] = 'false';
         }
-
-        $atts = apply_filters('nav_menu_link_attributes', $atts, $item, $args);
 
         $attributes = '';
         foreach ($atts as $attr => $value) {
@@ -77,10 +85,17 @@ class wp_bootstrap_navwalker extends Walker_Nav_Menu {
             }
         }
 
+        $title = apply_filters('the_title', $item->title, $item->ID);
+        $caret = '<small class="caret inline-block text-muted" aria-hidden="true">&#9660;</small>';
+        $tag = $disclosure_only ? 'button' : 'a';
         $item_output = $args->before;
-        $item_output .= '<a' . $attributes . '>';
-        $item_output .= $args->link_before . apply_filters('the_title', $item->title, $item->ID) . $args->link_after;
-        $item_output .= (!empty($args->has_children) && 0 === $depth) ? '<small class="caret inline-block text-muted pull-right">&#9660;</small></a>' : '</a>';
+        $item_output .= '<' . $tag . $attributes . '>';
+        $item_output .= $args->link_before . $title . $args->link_after;
+        $item_output .= ($disclosure_only ? $caret : '') . '</' . $tag . '>';
+        if ($has_submenu && !$disclosure_only) {
+            $label = sprintf(__('Toggle submenu for %s', 'minimalizr'), wp_strip_all_tags($title));
+            $item_output .= '<button type="button" class="dropdown-toggle" data-toggle="dropdown" aria-expanded="false" aria-label="' . esc_attr($label) . '">' . $caret . '</button>';
+        }
         $item_output .= $args->after;
 
         $output .= apply_filters('walker_nav_menu_start_el', $item_output, $item, $depth, $args);
