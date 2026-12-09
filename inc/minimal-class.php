@@ -26,8 +26,8 @@ class Minimal_Template{
 		{
 			$lang = $languages[$x];
 			$value = get_post_meta($post->ID, 'minimal_title_mod_'.$lang, true);
-			echo '<p><label>'.strtoupper(esc_html($lang)).'</label><br/>';
-			echo '<input class="large-text" type="text" name="minimal_title_mod_'.esc_attr($lang).'" value="'.esc_attr($value).'" /></p>';
+			echo '<p><label for="minimal_title_mod_'.esc_attr($lang).'">'.strtoupper(esc_html($lang)).'</label><br/>';
+			echo '<input class="large-text" type="text" id="minimal_title_mod_'.esc_attr($lang).'" name="minimal_title_mod_'.esc_attr($lang).'" value="'.esc_attr($value).'" /></p>';
 		}
 	}
 	

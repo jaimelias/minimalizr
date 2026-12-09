@@ -66,6 +66,7 @@ class Minimal_Alert
                 $this->section_alerts,
                 [
                     'key' => 'dy_site_alert' . $lang_suffix,
+                    'label_for' => 'dy_site_alert' . $lang_suffix,
                     'rows' => 5,
                     'cols' => 50,
                     'klass' => 'width-100',
@@ -79,6 +80,7 @@ class Minimal_Alert
                 $this->section_alerts,
                 [
                     'key' => 'dy_footer_alert' . $lang_suffix,
+                    'label_for' => 'dy_footer_alert' . $lang_suffix,
                     'rows' => 5,
                     'cols' => 50,
                     'klass' => 'width-100',

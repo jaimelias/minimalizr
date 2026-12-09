@@ -315,7 +315,7 @@ input:focus, select:focus, textarea:focus
 
 /* Search widget. */
 .widget_search .search-submit {
-	display: none;
+	display: inline-block;
 }
 .widget_nav_menu .menu-item-has-children > a
 {
@@ -1088,12 +1088,39 @@ img.attachment-thumbnail, img[class^="wp-image"], .wp-block-image > img
 a:focus-visible,
 button:focus-visible,
 input:focus-visible,
+input[type]:focus-visible,
+input:not([type]):focus-visible,
 select:focus-visible,
+select.invalid_field:focus-visible,
 textarea:focus-visible,
+textarea.invalid_field:focus-visible,
 .pure-button:focus-visible,
 .minimal-menu-bar:focus-visible {
   outline: 3px solid currentColor;
   outline-offset: 3px;
+}
+@media (forced-colors: active) {
+  input[type]:focus-visible,
+  input:not([type]):focus-visible,
+  select:focus-visible,
+  select.invalid_field:focus-visible,
+  textarea:focus-visible,
+  textarea.invalid_field:focus-visible,
+  button:focus-visible,
+  .pure-button:focus-visible {
+    outline-color: Highlight;
+    box-shadow: none;
+  }
+}
+/* Enlarge form fields on touch/small screens without resizing picker controls. */
+@media (pointer: coarse), (max-width: 782px) {
+  #minimal-wrapper form :is(
+    input:not([type="hidden"], [type="checkbox"], [type="radio"], [type="range"], [type="color"], [type="file"]),
+    select, textarea, button
+  ):not(.picker *) {
+    min-height: 48px;
+    font-size: max(1rem, 1em);
+  }
 }
 .minimal-skip-link {
   position: fixed;
