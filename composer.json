@@ -1,11 +1,11 @@
 {
   "require": {
-    "php": "^8.0",
+    "php": "^8.5.10",
     "vlucas/phpdotenv": "^5.7"
   },
   "config": {
     "platform": {
-      "php": "8.0.0"
+      "php": "8.5.10"
     },
     "allow-plugins": {
       "dealerdirect/phpcodesniffer-composer-installer": true
@@ -20,7 +20,7 @@
       "map" : "php .scripts/map.php",
       "start-apache": "/Applications/MAMP/bin/startApache.sh && /Applications/MAMP/bin/startMysql.sh",
       "lint": "parallel-lint --exclude vendor --exclude node_modules .",
-      "phpstan": "phpstan analyse --memory-limit=1G",
+      "phpstan": "phpstan analyse --memory-limit=4G",
       "phpcs": "phpcs",
       "phpcbf": "phpcbf",
       "check": [

@@ -14,6 +14,9 @@ define('MINIMALIZR_VERSION', '1.5.41');
 #[AllowDynamicProperties]
 class Minimalizr {
 
+	private readonly string $theme_directory;
+	private readonly int|string $version;
+
 	public function __construct()
 	{
 		$this->theme_directory = get_template_directory();
@@ -30,7 +33,7 @@ class Minimalizr {
 		add_action('wp_head', [$this, 'meta_tags']);
 
 		// page defaults
-		add_action( 'pre_get_document_title', [$this, 'wp_title'], 100);
+		add_filter( 'pre_get_document_title', [$this, 'wp_title'], 100);
 		add_filter('the_content', [$this, 'modify_content']);
 		add_filter('the_title', [$this, 'modify_the_title']);
 		add_filter('get_the_excerpt', [$this, 'modify_get_the_excerpt']);
@@ -72,7 +75,7 @@ class Minimalizr {
 		add_filter('big_image_size_threshold', '__return_false');
 	}
 
-	public function load_dependencies()
+	public function load_dependencies() : void
 	{
 
 		if(!defined('DY_CORE_VERSION'))
@@ -99,17 +102,16 @@ class Minimalizr {
 	}
 
 
-	function get_inline_css($sheet)
-	{
+	function get_inline_css(string $sheet) : string {
 		ob_start();
 		require_once($this->theme_directory . '/css/'.$sheet.'.css');
 		$output = ob_get_contents();
 		ob_end_clean();
-		return $output;	
+		return (string) $output;	
 	}
 	
 	
-	public function translate_string($attr): string
+	public function translate_string(array|string $attr): string
 	{
 		if ( ! is_array( $attr ) ) {
 			return '';
@@ -162,8 +164,7 @@ class Minimalizr {
 		return $output;
 	}
 
-	public function wp_title($title)
-	{
+	public function wp_title(string|null $title) : string|null {
 		if(is_singular('post') || is_page())
 		{
 			$value = '';
@@ -190,7 +191,7 @@ class Minimalizr {
 		return $title;
 	}
 
-	function modify_content($content)
+	function modify_content(null|string $content) : null|string
 	{
 		if(is_category() || is_tag())
 		{
@@ -199,7 +200,7 @@ class Minimalizr {
 		return $content;
 	}
 
-	function modify_the_title($title)
+	function modify_the_title(string|null $title) : string|null
 	{
 		if(is_tax() && in_the_loop())
 		{
@@ -208,7 +209,7 @@ class Minimalizr {
 		return $title;
 	}
 
-	function modify_get_the_excerpt($excerpt) {
+	function modify_get_the_excerpt(string|null $excerpt) : string|null {
 
 		if(is_single() && is_main_query()) {
 
@@ -224,10 +225,9 @@ class Minimalizr {
 	}
 
 
-	function hide_string(array $arr = []) : string {
+	function hide_string(array|string $arr = []) : string {
 		
-		if(empty($arr))
-		{
+		if (!is_array($arr) || $arr === []) {
 			return '';
 		}
 
@@ -235,19 +235,30 @@ class Minimalizr {
 		{
 			$email = dy_sanitize_email((string) $arr['email']);
 
-			if(is_email($email))
-			{
-				$character_set = '+-.0123456789@ABCDEFGHIJKLMNOPQRSTUVWXYZ_abcdefghijklmnopqrstuvwxyz';
-				$key = str_shuffle($character_set); $cipher_text = ''; $id = 'e'.rand(1,999999999);
-				for ($i=0;$i<strlen($email);$i+=1) $cipher_text.= $key[strpos($character_set,$email[$i])];
-				$script = 'var a="'.$key.'";var b=a.split("").sort().join("");var c="'.$cipher_text.'";var d="";';
-				$script.= 'for(var e=0;e<c.length;e++)d+=b.charAt(a.indexOf(c.charAt(e)));';
-				$script.= 'document.getElementById("'.$id.'").innerHTML=`<a href="mailto:${d}">${d}</a>`';
-				$script = '<script>'.$script.'</script>';
-				return '<span id="'.$id.'">[javascript protected email address]</span>'.$script;
+			if (!is_email($email)) {
+				return '';
 			}
 
-			return ''; // invalid email — don't fall through to the text/url branch
+			// Keep ? and # in the recipient, and keep the alphabet sorted like the JS decoder.
+			$address = str_replace('%40', '@', rawurlencode($email));
+			$alphabet = '%-.0123456789@ABCDEFGHIJKLMNOPQRSTUVWXYZ_abcdefghijklmnopqrstuvwxyz~';
+			$key = str_shuffle($alphabet);
+			$encoded = strtr($address, $alphabet, $key);
+			$id = 'e' . rand(1, 999999999);
+
+			return <<<HTML
+				<span id="{$id}">[javascript protected email address]</span><script>
+				(() => {
+					const key = "{$key}";
+					const alphabet = [...key].sort();
+					const address = Array.from("{$encoded}", char => alphabet[key.indexOf(char)]).join("");
+					const link = document.createElement("a");
+					link.href = "mailto:" + address;
+					link.textContent = decodeURIComponent(address);
+					document.getElementById("{$id}").replaceChildren(link);
+				})();
+				</script>
+				HTML;
 		}
 
 		if(array_key_exists('text', $arr) && array_key_exists('url', $arr))
@@ -260,8 +271,7 @@ class Minimalizr {
 		return '';
 	}
 
-	function ld_json_cb($json = [])
-	{
+	function ld_json_cb(array $json = []) : array {
 		$home_url = home_url();
 		$contactPoint = [
 			'@type' => 'ContactPoint',
@@ -318,7 +328,7 @@ class Minimalizr {
 				'url' => $curr_url,
 			];
 			
-			$author_name = get_the_author_meta( 'display_name', get_post_field( 'post_author', $post_id ) );
+			$author_name = get_the_author_meta( 'display_name', (int) get_post_field( 'post_author', $post_id ) );
 			$author = [
 				'@type' => 'Person',
 				'name' => $author_name ?: ''
@@ -365,7 +375,7 @@ class Minimalizr {
 			$keywords = !empty($tags) ? implode(', ', $tags) : '';
 
 			$article = [
-					'@context' => 'https://schema.org',
+ 				'@context' => 'https://schema.org',
 				'@type'  => 'BlogPosting',
 				'headline' => get_the_title(),
 				'url'    => get_the_permalink(),
@@ -439,13 +449,13 @@ class Minimalizr {
 
 
 
-	function doctype_opengraph($output) {
+	function doctype_opengraph(string $output) : string {
 		$output = $output ."\r\n\t".'prefix="og: https://ogp.me/ns# fb: https://ogp.me/ns/fb#"';
 		return $output;
 	}
 	
 	
-	function meta_tags() {
+	function meta_tags() : void {
 	
 		global $wp;
 		global $post;
@@ -506,7 +516,7 @@ class Minimalizr {
 	}
 	
 
-	function remove_hentry( $classes ) {
+	function remove_hentry( array $classes) : array {
 
 		if ( !is_single() ) {
 			$classes = array_diff( $classes, array( 'hentry' ) );
@@ -523,13 +533,13 @@ class Minimalizr {
 	}
 	
 
-	function add_svg_support($mimes) {
+	function add_svg_support(array $mimes) : array {
 		$mimes['svg'] = 'image/svg+xml';
 		return $mimes;
 	}
 	
 
-	function minimalizr_scripts() {
+	function minimalizr_scripts() : void {
 	
 		if(is_admin()) return;
 		
@@ -548,8 +558,7 @@ class Minimalizr {
 	}
 	
 
-	function minimalizr_editor_styles()
-	{
+	function minimalizr_editor_styles() : void {
 		if(is_admin())
 		{
 			$theme_url = get_template_directory_uri();
@@ -557,10 +566,10 @@ class Minimalizr {
 		}
 	}
 
-	function minimalizr_styles(){
+	function minimalizr_styles() : void {
 	
 		if(is_admin()){
-			return '';
+			return;
 		};
 
 		$theme_url = get_template_directory_uri();
@@ -572,33 +581,35 @@ class Minimalizr {
 	}
 	
 	
-	function widgets_init() {
-		$sidebarLabel = array(
+	function widgets_init() : void {
+		$sidebarLabel = [
 			__( 'Footer 1', 'minimalizr' ),
 			__( 'Footer 2', 'minimalizr' ),
 			__( 'Footer 3', 'minimalizr' ),
 			__( 'Footer 4', 'minimalizr' ),
 			__( 'Page', 'minimalizr' ),
-			__( 'Blog', 'minimalizr' ));
+			__( 'Blog', 'minimalizr' )
+		];
+
+		$total = count($sidebarLabel);
 	
-		for($x = 0; $x < count($sidebarLabel); $x++)
+		for($x = 0; $x < $total; $x++)
 		{
-			register_sidebar( array(
+			register_sidebar([
 				'name' => esc_html($sidebarLabel[$x]),
 				'id'  => esc_attr('sidebar-' . ($x+1)),
 				'description' => '',
 				'before_widget' => '<aside id="%1$s" class="widget %2$s">',
 				'after_widget' => '</aside>',
 				'before_title' => '<div class="widget-title">',
-				'after_title' => '</div>',
-			));	
+				'after_title' => '</div>'
+			]);	
 		}
 	}
 	
 
-	function get_custom_headers()
-	{
-		return array(
+	function get_custom_headers() : array {
+		return [
 			'width' => 100,
 			'height' => 40,
 			'flex-height' => true,
@@ -609,10 +620,10 @@ class Minimalizr {
 			'wp-head-callback' => '',
 			'admin-head-callback' => '',
 			'admin-preview-callback' => '',
-		);
+		];
 	}
 
-	function after_setup_theme() {
+	function after_setup_theme() : void {
 
 		load_theme_textdomain( 'minimalizr', $this->theme_directory . '/languages' );
 		add_theme_support( 'title-tag' );
@@ -627,8 +638,7 @@ class Minimalizr {
 
 
 
-	public function js_temp_fixes()
-	{
+	public function js_temp_fixes() : string {
 		ob_start();
 		require_once($this->theme_directory . '/js/temp-fixes.js');
 		$output = ob_get_contents();
@@ -636,22 +646,16 @@ class Minimalizr {
 		return $output;
 	}
 
-	function limit_200($x)
+	public function limit_200(?string $text): string
 	{
-		if(!empty($x))
-		{
-			$length = 200;
-			$replace = array("\r\n", "\n", "\r", "#");
-			$x = str_replace($replace, ' ', $x);
-			$x = preg_replace('/\s+/', ' ', $x);
-			$x = trim($x);
-			$x = mb_substr($x, 0, $length);
-		}
-	
-		return $x;
+		$text = str_replace('#', ' ', $text ?? '');
+		$text = function_exists('mb_scrub') ? mb_scrub($text, 'UTF-8') : wp_scrub_utf8($text);
+		$text = preg_replace('/\s+/u', ' ', $text) ?? $text;
+
+		return mb_substr(trim($text), 0, 200, 'UTF-8');
 	}
 
-	function after_switch_theme() {
+	public function after_switch_theme() : void {
 		update_option('thumbnail_size_w', 600);
 		update_option('thumbnail_size_h', 400);
 		update_option('thumbnail_crop', 1);
@@ -663,7 +667,7 @@ class Minimalizr {
 		update_option('large_size_h', 1600);
 	}
 	
-	function restrict_image_sizes ($sizes) {
+	public function restrict_image_sizes (array $sizes): array {
 		$allowed = ['thumbnail', 'medium', 'large'];
 		foreach (array_keys($sizes) as $key) {
 			if (!in_array($key, $allowed, true)) {

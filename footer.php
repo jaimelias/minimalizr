@@ -56,7 +56,7 @@ if ( ! defined( 'WPINC' ) ) exit;
 		
 				
 		<div class="site-info semibold text-center clearfix">
-		&#169; <span><?php echo esc_html(date('Y')); ?></span> <?php echo esc_html(get_bloginfo('name')); ?>
+			&#169; <?php echo esc_html(get_bloginfo('name')); ?>
 		</div><!-- .site-info -->
 		</footer><!-- #footer -->	
 
