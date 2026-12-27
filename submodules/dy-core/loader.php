@@ -4,7 +4,7 @@ if ( !defined( 'WPINC' )) exit;
 
 if(defined('DY_CORE_VERSION')) exit;
 
-define('DY_CORE_VERSION', '1.1.78');
+define('DY_CORE_VERSION', '1.1.79');
 define('DY_CORE_TEXTDOMAIN', 'dycore');
 define('DY_CORE_TX_SIGN_SLUG', 'tx-sign');
 define('DY_CORE_CONFIRMATION_PAGE_SLUG', 'dy-tx');
@@ -29,7 +29,7 @@ class Dy_Core_Init {
         new dy_errors();
         new DY_SendGrid();
         new Dynamic_Sitemap();
-        new Dynamic_Core_Admin($version);
+        new Dynamic_Core_Admin();
         new Dynamic_Core_Public($version);  
         new Dynamic_Core_WP_JSON();
         new Dynamic_Core_Providers();
@@ -75,7 +75,6 @@ class Dy_Core_Init {
         require_once $plugin_dir_path . 'integrations/cloudflare-browser-run.php';
         require_once $plugin_dir_path . 'integrations/cloudflare-turnstile.php';
         require_once $plugin_dir_path . 'integrations/sitemap.php';
-        require_once $plugin_dir_path . 'integrations/handsontable.php';
         require_once $plugin_dir_path . 'integrations/parsedown.php';
         
         //core endpoints
