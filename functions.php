@@ -8,7 +8,7 @@
 
 if ( !defined( 'WPINC' ) ) exit;
 
-define('MINIMALIZR_VERSION', '1.5.41');
+define('MINIMALIZR_VERSION', '1.5.42');
 
 
 #[AllowDynamicProperties]
