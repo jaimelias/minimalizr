@@ -1,11 +1,16 @@
+if (typeof jQuery === 'function') {
+    // Keep WordPress's no-conflict behavior with the standalone Slim build.
+    jQuery.noConflict();
 
-//jquery slim fixes
+    // Pickadate and Algolia Autocomplete need these before they initialize.
+    if (typeof jQuery.isArray !== 'function') {
+        jQuery.isArray = Array.isArray;
+    }
+    if (typeof jQuery.isFunction !== 'function') {
+        jQuery.isFunction = value => typeof value === 'function';
+    }
 
-
-if (typeof jQuery === 'function' && typeof jQuery.fn.init === 'function') {
-
-    if(typeof jQuery().animate === 'undefined')
-    {
+    if (typeof jQuery.fn.animate === 'undefined') {
         jQuery.fn.extend({
             animate: function(o) {
                 if(!o)
@@ -23,7 +28,3 @@ if (typeof jQuery === 'function' && typeof jQuery.fn.init === 'function') {
         });
     }
 }
-
-//fix scroll top on jquery slim
-
-const $ = jQuery;

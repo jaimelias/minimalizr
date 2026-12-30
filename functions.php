@@ -544,6 +544,17 @@ class Minimalizr {
 		if(is_admin()) return;
 		
 		$theme_url = get_template_directory_uri();
+
+		if ( ! is_customize_preview() ) {
+			$jquery_version = '4.1.0';
+			wp_deregister_script( 'jquery' );
+			wp_deregister_script( 'jquery-core' );
+			wp_deregister_script( 'jquery-migrate' );
+
+			wp_register_script( 'jquery-core', $theme_url . "/js/jquery-{$jquery_version}.slim.min.js", [], $jquery_version );
+			wp_register_script( 'jquery', false, [ 'jquery-core' ], $jquery_version );
+			wp_add_inline_script( 'jquery-core', $this->js_temp_fixes(), 'after' );
+		}
 		
 		wp_enqueue_script(
 			'minimalizr',
@@ -639,11 +650,7 @@ class Minimalizr {
 
 
 	public function js_temp_fixes() : string {
-		ob_start();
-		require_once($this->theme_directory . '/js/temp-fixes.js');
-		$output = ob_get_contents();
-		ob_end_clean();
-		return $output;
+		return (string) file_get_contents( $this->theme_directory . '/js/temp-fixes.js' );
 	}
 
 	public function limit_200(?string $text): string
