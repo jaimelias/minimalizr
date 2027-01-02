@@ -33,16 +33,11 @@ class Minimal_Template{
 	
 	public function save($post_id)
 	{
-		if ( ! wp_verify_nonce( secure_post('minimal_title_mod_nonce'), 'minimal_title_mod_nonce' ) ) return;
+		if ( ! wp_verify_nonce( Minimalizr_Params::get('title_details', 'minimal_title_mod_nonce'), 'minimal_title_mod_nonce' ) ) return;
 		if ( defined('DOING_AUTOSAVE') && DOING_AUTOSAVE ) return;
 		if ( ! current_user_can( 'edit_post', $post_id ) ) return;
 
-		$languages = get_languages();
-
-		foreach ( $languages as $lang ) {
-			$key = 'minimal_title_mod_' . $lang;
-			$value = secure_post($key);
-
+		foreach (Minimalizr_Params::titles(get_languages()) as $key => $value) {
 			if ( $value !== '' ) {
 				update_post_meta(
 					$post_id,

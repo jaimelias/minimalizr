@@ -47,16 +47,7 @@ class Minimal_Alert
         {
             $lang_suffix = ($default_language === $lang) ? '' : '_' . $lang;
 
-            register_setting(
-                $this->setting_id,
-                'dy_site_alert' . $lang_suffix,
-                static fn(?string $value): string => wp_kses_post($value ?? '')
-            );
-            register_setting(
-                $this->setting_id,
-                'dy_footer_alert' . $lang_suffix,
-                static fn(?string $value): string => wp_kses_post($value ?? '')
-            );
+            Minimalizr_Params::register_alerts($this->setting_id, $lang_suffix);
 
             add_settings_field(
                 'dy_site_alert' . $lang_suffix,

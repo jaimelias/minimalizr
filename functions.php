@@ -84,6 +84,9 @@ class Minimalizr {
 		}
 
 
+		require_once $this->theme_directory . '/inc/minimal-params.php';
+		Minimalizr_Params::register();
+
 		require $this->theme_directory . '/inc/template-tags.php';
 
 		require $this->theme_directory . '/inc/extras.php';

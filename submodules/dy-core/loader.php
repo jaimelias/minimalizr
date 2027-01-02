@@ -4,7 +4,7 @@ if ( !defined( 'WPINC' )) exit;
 
 if(defined('DY_CORE_VERSION')) exit;
 
-define('DY_CORE_VERSION', '1.1.89');
+define('DY_CORE_VERSION', '1.1.90');
 define('DY_CORE_TEXTDOMAIN', 'dycore');
 define('DY_CORE_TX_SIGN_SLUG', 'tx-sign');
 define('DY_CORE_CONFIRMATION_PAGE_SLUG', 'dy-tx');
@@ -26,6 +26,7 @@ class Dy_Core_Init {
         $version = is_local_host() ? time() : DY_CORE_VERSION;
 
         new Dy_WAF();
+        Dy_Transaction_Params::register();
         new dy_errors();
         new DY_SendGrid();
         new Dynamic_Sitemap();
@@ -60,6 +61,8 @@ class Dy_Core_Init {
         require_once $plugin_dir_path . 'helpers/ip-utilities.php';
         require_once $plugin_dir_path . 'helpers/server.php';
         require_once $plugin_dir_path . 'helpers/waf.php';
+        require_once $plugin_dir_path . 'helpers/params.php';
+        require_once $plugin_dir_path . 'e-commerce/transaction-params.php';
         require_once $plugin_dir_path . 'helpers/getters.php';
         require_once $plugin_dir_path . 'controllers/abstracts/input_abstract.php';
         require_once $plugin_dir_path . 'controllers/abstracts/select_abstract.php';

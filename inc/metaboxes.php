@@ -68,28 +68,15 @@ function minimalizr_save( $post_id ): void {
 	if ( defined( 'DOING_AUTOSAVE' ) && DOING_AUTOSAVE ) {
 		return;
 	}
-	if ( ! isset( $_POST['minimalizr_nonce'] ) || ! is_string( $_POST['minimalizr_nonce'] ) ) {
+	$nonce = Minimalizr_Params::get('layout_details', 'minimalizr_nonce');
+	if (!$nonce || !wp_verify_nonce($nonce, '_minimalizr_nonce') || !current_user_can('edit_post', $post_id)) {
 		return;
 	}
-	$nonce = sanitize_text_field( wp_unslash( $_POST['minimalizr_nonce'] ) );
-	if ( ! wp_verify_nonce( $nonce, '_minimalizr_nonce' ) || ! current_user_can( 'edit_post', $post_id ) ) {
-		return;
-	}
-	$fields = [
-		'minimalizr_width' => [ 'fixed', 'fluid', 'full' ],
-		'minimalizr_box'   => [ 'skip', 'render' ],
-	];
-
-	foreach ( $fields as $field => $allowed_values ) {
-		if ( ! isset( $_POST[ $field ] ) || ! is_string( $_POST[ $field ] ) ) {
-			continue;
-		}
-
-		$value = sanitize_key( wp_unslash( $_POST[ $field ] ) );
-
-		if ( in_array( $value, $allowed_values, true ) ) {
-			update_post_meta( $post_id, $field, $value );
-		}
+	$values = Minimalizr_Params::group('layout_details');
+	$errors = Minimalizr_Params::errors('layout_details', $values);
+	unset($values['minimalizr_nonce']);
+	foreach ($values as $key => $value) {
+		if (!isset($errors[$key])) update_post_meta($post_id, $key, $value);
 	}
 }
 add_action( 'save_post', 'minimalizr_save' );
