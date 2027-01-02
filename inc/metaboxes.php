@@ -74,12 +74,38 @@ function minimalizr_save( $post_id ): void {
 	}
 	$values = Minimalizr_Params::group('layout_details');
 	$errors = Minimalizr_Params::errors('layout_details', $values);
+	$notice_key = minimalizr_layout_notice_key($post_id);
+	if ($errors) {
+		dy_errors::add($errors);
+		set_transient($notice_key, array_values($errors), MINUTE_IN_SECONDS);
+		return;
+	}
+
+	delete_transient($notice_key);
 	unset($values['minimalizr_nonce']);
 	foreach ($values as $key => $value) {
-		if (!isset($errors[$key])) update_post_meta($post_id, $key, $value);
+		update_post_meta($post_id, $key, $value);
 	}
 }
 add_action( 'save_post', 'minimalizr_save' );
+
+function minimalizr_layout_notice_key(int $post_id): string {
+	return 'minimalizr_layout_' . get_current_user_id() . '_' . $post_id;
+}
+
+function minimalizr_layout_notice(): void {
+	global $post;
+	if (get_current_screen()?->base !== 'post' || empty($post->ID)) return;
+
+	$key = minimalizr_layout_notice_key($post->ID);
+	$errors = get_transient($key);
+	if (!$errors) return;
+
+	delete_transient($key);
+	$message = __('Page layout was not saved.', 'minimalizr') . ' ' . implode(' ', $errors);
+	wp_admin_notice(esc_html($message), ['type' => 'error']);
+}
+add_action('admin_notices', 'minimalizr_layout_notice');
 
 /*
 	Usage: minimalizr_get_meta( 'minimalizr_width' )
