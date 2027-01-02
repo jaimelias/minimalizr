@@ -22,15 +22,21 @@ final class Minimalizr_Params extends Dy_Params
     }
 
     /** Resolve language names only when the metadata or settings handler runs. */
-    public static function titles(array $languages): array
+    public static function titles(array $languages, int $post_id): array
     {
         $fields = [];
         foreach ($languages as $language) {
             $fields['minimal_title_mod_' . $language] = self::field(self::TITLE_MAX_LENGTH);
         }
         self::register_fields('title_details', $fields);
-        $values = self::group('title_details');
-        unset($values['minimal_title_mod_nonce']);
+        $values = [];
+        foreach (array_keys($fields) as $key) {
+            // An existing long title can be resubmitted unchanged when editing another field.
+            $stored = get_post_meta($post_id, $key, true);
+            if (is_string($stored) && !Dy_WAF::allows(self::scope('title_details'), $key, $stored)
+                && secure_post($key, null, 'strval') === $stored) continue;
+            $values[$key] = self::get('title_details', $key);
+        }
         return $values;
     }
 
@@ -44,6 +50,8 @@ final class Minimalizr_Params extends Dy_Params
         foreach ($fields as $key => $field) {
             // The Settings API supplies the unslashed value, including programmatic updates.
             register_setting($group, $key, static function (mixed $value) use ($key, $field): string {
+                // A textarea counts each submitted CRLF as one character.
+                if (is_string($value)) $value = str_replace(["\r\n", "\r"], "\n", $value);
                 $value = Dy_WAF::filter(self::scope('alert_details'), $key, $value ?? '');
                 return $field['sanitize']($value);
             });

@@ -37,7 +37,7 @@ class Minimal_Template{
 		if ( defined('DOING_AUTOSAVE') && DOING_AUTOSAVE ) return;
 		if ( ! current_user_can( 'edit_post', $post_id ) ) return;
 
-		foreach (Minimalizr_Params::titles(get_languages()) as $key => $value) {
+		foreach (Minimalizr_Params::titles(get_languages(), $post_id) as $key => $value) {
 			if ( $value !== '' ) {
 				update_post_meta(
 					$post_id,
