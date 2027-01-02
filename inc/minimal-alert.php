@@ -58,6 +58,7 @@ class Minimal_Alert
                 [
                     'key' => 'dy_site_alert' . $lang_suffix,
                     'label_for' => 'dy_site_alert' . $lang_suffix,
+                    'maxlength' => Minimalizr_Params::ALERT_MAX_LENGTH,
                     'rows' => 5,
                     'cols' => 50,
                     'klass' => 'width-100',
@@ -72,6 +73,7 @@ class Minimal_Alert
                 [
                     'key' => 'dy_footer_alert' . $lang_suffix,
                     'label_for' => 'dy_footer_alert' . $lang_suffix,
+                    'maxlength' => Minimalizr_Params::ALERT_MAX_LENGTH,
                     'rows' => 5,
                     'cols' => 50,
                     'klass' => 'width-100',

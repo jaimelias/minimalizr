@@ -4,6 +4,9 @@ if (!defined('WPINC')) exit;
 
 final class Minimalizr_Params extends Dy_Params
 {
+    public const TITLE_MAX_LENGTH = 255;
+    public const ALERT_MAX_LENGTH = 10000;
+
     protected static function definitions(): array
     {
         return [
@@ -23,7 +26,7 @@ final class Minimalizr_Params extends Dy_Params
     {
         $fields = [];
         foreach ($languages as $language) {
-            $fields['minimal_title_mod_' . $language] = self::field(255);
+            $fields['minimal_title_mod_' . $language] = self::field(self::TITLE_MAX_LENGTH);
         }
         self::register_fields('title_details', $fields);
         $values = self::group('title_details');
@@ -34,8 +37,8 @@ final class Minimalizr_Params extends Dy_Params
     public static function register_alerts(string $group, string $suffix): void
     {
         $fields = [
-            'dy_site_alert' . $suffix => self::field(10000, 'wp_kses_post'),
-            'dy_footer_alert' . $suffix => self::field(10000, 'wp_kses_post'),
+            'dy_site_alert' . $suffix => self::field(self::ALERT_MAX_LENGTH, 'wp_kses_post'),
+            'dy_footer_alert' . $suffix => self::field(self::ALERT_MAX_LENGTH, 'wp_kses_post'),
         ];
         self::register_fields('alert_details', $fields);
         foreach ($fields as $key => $field) {
